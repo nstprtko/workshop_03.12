@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,6 +18,15 @@ spec:
         image: tasks-api:local
         ports:
         - containerPort: 5000
-        env:
-        - name: NORMALIZER_URL
-          value: "http://title-normalizer:5001"
+        envFrom:
+        - configMapRef:
+            name: tasks-api-config
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 5000
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 5000
+          timeoutSeconds: 35
